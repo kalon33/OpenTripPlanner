@@ -7,6 +7,7 @@ import graphql.relay.Edge;
 import graphql.schema.DataFetcher;
 import graphql.schema.TypeResolver;
 import java.util.Currency;
+import java.util.List;
 import java.util.Map;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
@@ -61,6 +62,7 @@ import org.opentripplanner.place.api.PatternAtStop;
 import org.opentripplanner.place.api.PlaceAtDistance;
 import org.opentripplanner.routing.alertpatch.TransitAlert;
 import org.opentripplanner.routing.api.response.RoutingError;
+import org.opentripplanner.service.realtimevehicles.model.CarriageDetails;
 import org.opentripplanner.service.realtimevehicles.model.RealtimeVehicle;
 import org.opentripplanner.service.realtimevehicles.model.RealtimeVehicle.StopRelationship;
 import org.opentripplanner.service.streetdetails.model.Level;
@@ -272,6 +274,15 @@ public class GraphQLDataFetchers {
     public DataFetcher<Boolean> realtime();
     public DataFetcher<Integer> spacesAvailable();
     public DataFetcher<Iterable<String>> tags();
+  }
+
+  /** Details about a single carriage of a realtime vehicle (GTFS-RT `multi_carriage_details`). */
+  public interface GraphQLCarriageDetails {
+    public DataFetcher<Integer> carriageSequence();
+    public DataFetcher<String> id();
+    public DataFetcher<String> label();
+    public DataFetcher<Integer> occupancyPercentage();
+    public DataFetcher<GraphQLTypes.GraphQLOccupancyStatus> occupancyStatus();
   }
 
   /** Cluster is a list of stops grouped by name and proximity */
@@ -1177,6 +1188,8 @@ public class GraphQLDataFetchers {
 
   /** Real-time vehicle position */
   public interface GraphQLVehiclePosition {
+    public DataFetcher<Integer> carriageCount();
+    public DataFetcher<List<CarriageDetails>> carriages();
     public DataFetcher<Double> heading();
     public DataFetcher<String> label();
     public DataFetcher<java.time.OffsetDateTime> lastUpdate();

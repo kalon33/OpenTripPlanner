@@ -3,13 +3,26 @@ package org.opentripplanner.apis.gtfs.datafetchers;
 import graphql.schema.DataFetcher;
 import graphql.schema.DataFetchingEnvironment;
 import java.time.OffsetDateTime;
+import java.util.List;
 import org.opentripplanner.apis.gtfs.GtfsGraphQLRequestContext;
 import org.opentripplanner.apis.gtfs.generated.GraphQLDataFetchers;
+import org.opentripplanner.service.realtimevehicles.model.CarriageDetails;
 import org.opentripplanner.service.realtimevehicles.model.RealtimeVehicle;
 import org.opentripplanner.service.realtimevehicles.model.RealtimeVehicle.StopRelationship;
 import org.opentripplanner.transit.model.timetable.Trip;
 
 public class VehiclePositionImpl implements GraphQLDataFetchers.GraphQLVehiclePosition {
+
+  @Override
+  public DataFetcher<Integer> carriageCount() {
+    return env ->
+      getSource(env).carriageCount().isPresent() ? getSource(env).carriageCount().getAsInt() : null;
+  }
+
+  @Override
+  public DataFetcher<List<CarriageDetails>> carriages() {
+    return env -> getSource(env).carriages();
+  }
 
   @Override
   public DataFetcher<Double> heading() {

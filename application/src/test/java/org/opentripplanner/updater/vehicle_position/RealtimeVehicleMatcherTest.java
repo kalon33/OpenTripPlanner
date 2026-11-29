@@ -83,6 +83,37 @@ public class RealtimeVehicleMatcherTest {
   }
 
   @Test
+  @DisplayName("The vehicle position's multi_carriage_details are mapped to the model")
+  public void testCarriageDetails() {
+    var pos = vehiclePosition(tripId);
+    var posWithCarriages = pos
+      .toBuilder()
+      .addMultiCarriageDetails(
+        VehiclePosition.CarriageDetails.newBuilder()
+          .setId("veh-1")
+          .setLabel("Voiture 1")
+          .setOccupancyStatus(VehiclePosition.OccupancyStatus.FEW_SEATS_AVAILABLE)
+          .setOccupancyPercentage(25)
+          .setCarriageSequence(1)
+      )
+      .addMultiCarriageDetails(
+        VehiclePosition.CarriageDetails.newBuilder()
+          .setLabel("Voiture 2")
+          .setOccupancyStatus(VehiclePosition.OccupancyStatus.NO_DATA_AVAILABLE)
+          .setOccupancyPercentage(-1)
+          .setCarriageSequence(2)
+      )
+      .build();
+    testVehiclePositionCarriages(posWithCarriages);
+  }
+
+  @Test
+  @DisplayName("A vehicle position without multi_carriage_details yields no carriages")
+  public void testNoCarriageDetails() {
+    testVehiclePositionCarriages(vehiclePosition(tripId));
+  }
+
+  @Test
   @DisplayName("If the vehicle position has no start_date we need to guess the service day")
   public void inferStartDate() {
     var posWithoutServiceDate = VehiclePosition.newBuilder()
@@ -420,6 +451,54 @@ public class RealtimeVehicleMatcherTest {
     // if we have an empty list of updates then clear the positions from the previous update
     matcher.applyRealtimeVehicleUpdates(List.of());
     assertThat(vehicles(repository, pattern)).isEmpty();
+  }
+
+  private void testVehiclePositionCarriages(VehiclePosition pos) {
+    var repository = new DefaultRealtimeVehicleRepository();
+    var trip = TransitRepositoryForTest.trip(tripId).build();
+    var stopTimes = List.of(
+      testModel.stopTime(trip, 0),
+      testModel.stopTime(trip, 1),
+      testModel.stopTime(trip, 2)
+    );
+
+    TripPattern pattern = tripPattern(trip, stopTimes);
+
+    var tripForId = Map.of(scopedTripId, trip);
+    var patternForTrip = Map.of(trip, pattern);
+
+    RealtimeVehiclePatternMatcher matcher = new RealtimeVehiclePatternMatcher(
+      TransitRepositoryForTest.FEED_ID,
+      tripForId::get,
+      patternForTrip::get,
+      (id, time) -> patternForTrip.get(id),
+      ignored -> null,
+      repository,
+      zoneId,
+      null,
+      FEATURES
+    );
+
+    matcher.applyRealtimeVehicleUpdates(List.of(pos));
+
+    var realtimeVehicles = vehicles(repository, pattern);
+    assertThat(realtimeVehicles).hasSize(1);
+    var carriages = realtimeVehicles.get(0).carriages();
+    if (pos.getMultiCarriageDetailsList().isEmpty()) {
+      assertThat(carriages).isEmpty();
+      assertThat(realtimeVehicles.get(0).carriageCount().isPresent()).isFalse();
+    } else {
+      assertThat(carriages).hasSize(2);
+      assertThat(realtimeVehicles.get(0).carriageCount().getAsInt()).isEqualTo(2);
+      assertThat(carriages.get(0).id()).isEqualTo("veh-1");
+      assertThat(carriages.get(0).label()).isEqualTo("Voiture 1");
+      assertThat(carriages.get(0).occupancyStatus()).isEqualTo(OccupancyStatus.FEW_SEATS_AVAILABLE);
+      assertThat(carriages.get(0).occupancyPercentage()).isEqualTo(25);
+      assertThat(carriages.get(0).carriageSequence()).isEqualTo(1);
+      assertThat(carriages.get(1).id()).isNull();
+      assertThat(carriages.get(1).occupancyPercentage()).isNull();
+      assertThat(carriages.get(1).carriageSequence()).isEqualTo(2);
+    }
   }
 
   private void testVehiclePositionOccupancy(VehiclePosition pos) {

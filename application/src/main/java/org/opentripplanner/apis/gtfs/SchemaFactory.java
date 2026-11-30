@@ -19,6 +19,7 @@ import org.opentripplanner.apis.gtfs.datafetchers.BookingTimeImpl;
 import org.opentripplanner.apis.gtfs.datafetchers.CallScheduledTimeTypeResolver;
 import org.opentripplanner.apis.gtfs.datafetchers.CallStopLocationTypeResolver;
 import org.opentripplanner.apis.gtfs.datafetchers.CarParkImpl;
+import org.opentripplanner.apis.gtfs.datafetchers.CarriageDetailsImpl;
 import org.opentripplanner.apis.gtfs.datafetchers.ContactInfoImpl;
 import org.opentripplanner.apis.gtfs.datafetchers.CoordinatesImpl;
 import org.opentripplanner.apis.gtfs.datafetchers.CurrencyImpl;
@@ -198,6 +199,7 @@ public class SchemaFactory {
         .type(typeWiring.build(RoutingErrorImpl.class))
         .type(typeWiring.build(StopGeometriesImpl.class))
         .type(typeWiring.build(VehiclePositionImpl.class))
+        .type(typeWiring.build(CarriageDetailsImpl.class))
         .type(typeWiring.build(StopRelationshipImpl.class))
         .type(typeWiring.build(OpeningHoursImpl.class))
         .type(typeWiring.build(RideHailingEstimateImpl.class))

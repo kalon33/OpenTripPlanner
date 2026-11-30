@@ -1,7 +1,9 @@
 package org.opentripplanner.service.realtimevehicles.model;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.street.geometry.WgsCoordinate;
 import org.opentripplanner.transit.model.site.StopLocation;
@@ -46,6 +48,13 @@ public class RealtimeVehicle {
    */
   private final OccupancyStatus occupancyStatus;
 
+  /**
+   * Composition of the vehicle: one entry per carriage in the direction of travel, as published
+   * through the GTFS-RT {@code multi_carriage_details} field. The number of entries is the train
+   * length in carriages.
+   */
+  private final List<CarriageDetails> carriages;
+
   RealtimeVehicle(RealtimeVehicleBuilder builder) {
     var stopRelationship = Optional.ofNullable(builder.stop())
       .map(s -> new StopRelationship(s, builder.stopStatus()))
@@ -59,6 +68,7 @@ public class RealtimeVehicle {
     this.stop = stopRelationship;
     this.trip = builder.trip();
     this.occupancyStatus = builder.occupancyStatus();
+    this.carriages = builder.carriages();
   }
 
   public Optional<FeedScopedId> vehicleId() {
@@ -95,6 +105,23 @@ public class RealtimeVehicle {
 
   public Optional<OccupancyStatus> occupancyStatus() {
     return Optional.ofNullable(occupancyStatus);
+  }
+
+  /**
+   * Composition of the vehicle, empty when the feed does not publish per-carriage details.
+   */
+  public List<CarriageDetails> carriages() {
+    return carriages == null ? List.of() : carriages;
+  }
+
+  /**
+   * The number of carriages of the vehicle (train length in carriages), derived from the
+   * published per-carriage details. Empty when the feed does not publish them.
+   */
+  public OptionalInt carriageCount() {
+    return carriages == null || carriages.isEmpty()
+      ? OptionalInt.empty()
+      : OptionalInt.of(carriages.size());
   }
 
   public static RealtimeVehicleBuilder builder() {

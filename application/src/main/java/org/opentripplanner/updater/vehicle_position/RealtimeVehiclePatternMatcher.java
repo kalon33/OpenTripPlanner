@@ -32,6 +32,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.service.realtimevehicles.RealtimeVehicleRepository;
+import org.opentripplanner.service.realtimevehicles.model.CarriageDetails;
 import org.opentripplanner.service.realtimevehicles.model.RealtimeVehicle;
 import org.opentripplanner.service.realtimevehicles.model.RealtimeVehicle.StopStatus;
 import org.opentripplanner.standalone.config.routerconfig.updaters.VehiclePositionsUpdaterConfig;
@@ -291,6 +292,29 @@ class RealtimeVehiclePatternMatcher {
 
     if (vehiclePositionFeatures.contains(OCCUPANCY) && vehiclePosition.hasOccupancyStatus()) {
       newVehicle.withOccupancyStatus(occupancyStatusToModel(vehiclePosition.getOccupancyStatus()));
+    }
+
+    var multiCarriageDetails = vehiclePosition.getMultiCarriageDetailsList();
+    if (!multiCarriageDetails.isEmpty()) {
+      newVehicle.withCarriages(
+        multiCarriageDetails
+          .stream()
+          .map(carriage -> {
+            Integer sequence = carriage.hasCarriageSequence()
+              ? carriage.getCarriageSequence()
+              : null;
+            return new CarriageDetails(
+              carriage.hasId() ? carriage.getId() : null,
+              carriage.hasLabel() ? carriage.getLabel() : null,
+              occupancyStatusToModel(carriage.getOccupancyStatus()),
+              carriage.hasOccupancyPercentage() && carriage.getOccupancyPercentage() >= 0
+                ? carriage.getOccupancyPercentage()
+                : null,
+              sequence
+            );
+          })
+          .toList()
+      );
     }
 
     return newVehicle.build();

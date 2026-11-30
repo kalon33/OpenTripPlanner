@@ -1,6 +1,7 @@
 package org.opentripplanner.service.realtimevehicles.model;
 
 import java.time.Instant;
+import java.util.List;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.service.realtimevehicles.model.RealtimeVehicle.StopStatus;
 import org.opentripplanner.street.geometry.WgsCoordinate;
@@ -20,6 +21,7 @@ public class RealtimeVehicleBuilder {
   private StopLocation stop;
   private Trip trip;
   private OccupancyStatus occupancyStatus;
+  private List<CarriageDetails> carriages;
 
   public FeedScopedId vehicleId() {
     return vehicleId;
@@ -108,6 +110,15 @@ public class RealtimeVehicleBuilder {
 
   public RealtimeVehicleBuilder withOccupancyStatus(OccupancyStatus occupancyStatus) {
     this.occupancyStatus = occupancyStatus;
+    return this;
+  }
+
+  public List<CarriageDetails> carriages() {
+    return carriages;
+  }
+
+  public RealtimeVehicleBuilder withCarriages(List<CarriageDetails> carriages) {
+    this.carriages = carriages;
     return this;
   }
 

@@ -479,6 +479,30 @@ type CarPark implements Node & PlaceInterface {
   tags: [String]
 }
 
+"""
+Details about a single carriage of a realtime vehicle, as published through the GTFS-RT
+`multi_carriage_details` field. The first carriage in the direction of travel has
+`carriageSequence` 1.
+"""
+type CarriageDetails {
+  """
+  The order of this carriage with respect to the other carriages in the vehicle's list of
+  carriages. The first carriage in the direction of travel has a value of 1.
+  """
+  carriageSequence: Int
+  "Identification of the carriage. Should be unique per vehicle."
+  id: String
+  "User visible label that may be shown to the passenger to help identify the carriage."
+  label: String
+  """
+  Occupancy percentage for this given carriage, in this vehicle. -1 (or null) when no data is
+  available for this carriage.
+  """
+  occupancyPercentage: Int
+  "Occupancy status for this given carriage, in this vehicle."
+  occupancyStatus: OccupancyStatus
+}
+
 "Cluster is a list of stops grouped by name and proximity"
 type Cluster implements Node {
   "ID of the cluster"
@@ -3271,6 +3295,16 @@ type VehicleParkingSpaces {
 
 "Real-time vehicle position"
 type VehiclePosition {
+  """
+  Number of carriages of the vehicle (the train length in carriages), derived from the
+  published per-carriage details. Null when the feed does not publish them.
+  """
+  carriageCount: Int
+  """
+  Composition of the vehicle: one entry per carriage in the direction of travel, as published
+  through the GTFS-RT `multi_carriage_details` field. Empty when the feed does not publish them.
+  """
+  carriages: [CarriageDetails]
   """
   Bearing, in degrees, clockwise from North, i.e., 0 is North and 90 is East. This can be the
   compass bearing, or the direction towards the next stop or intermediate location.

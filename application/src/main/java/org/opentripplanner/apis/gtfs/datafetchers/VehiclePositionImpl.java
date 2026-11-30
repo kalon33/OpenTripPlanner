@@ -12,6 +12,17 @@ import org.opentripplanner.transit.model.timetable.Trip;
 public class VehiclePositionImpl implements GraphQLDataFetchers.GraphQLVehiclePosition {
 
   @Override
+  public DataFetcher<Integer> carriageCount() {
+    return env ->
+      getSource(env).carriageCount().isPresent() ? getSource(env).carriageCount().getAsInt() : null;
+  }
+
+  @Override
+  public DataFetcher<Iterable<Object>> carriages() {
+    return env -> (Iterable<Object>) (Iterable<?>) getSource(env).carriages();
+  }
+
+  @Override
   public DataFetcher<Double> heading() {
     return env -> getSource(env).heading().orElse(null);
   }

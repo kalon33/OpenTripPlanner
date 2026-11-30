@@ -295,18 +295,25 @@ class RealtimeVehiclePatternMatcher {
 
     var multiCarriageDetails = vehiclePosition.getMultiCarriageDetailsList();
     if (!multiCarriageDetails.isEmpty()) {
-      newVehicle.withCarriages(multiCarriageDetails.stream().map(carriage -> {
-        Integer sequence = carriage.hasCarriageSequence() ? carriage.getCarriageSequence() : null;
-        return new CarriageDetails(
-          carriage.hasId() ? carriage.getId() : null,
-          carriage.hasLabel() ? carriage.getLabel() : null,
-          occupancyStatusToModel(carriage.getOccupancyStatus()),
-          carriage.hasOccupancyPercentage() && carriage.getOccupancyPercentage() >= 0
-            ? carriage.getOccupancyPercentage()
-            : null,
-          sequence
-        );
-      }).toList());
+      newVehicle.withCarriages(
+        multiCarriageDetails
+          .stream()
+          .map(carriage -> {
+            Integer sequence = carriage.hasCarriageSequence()
+              ? carriage.getCarriageSequence()
+              : null;
+            return new CarriageDetails(
+              carriage.hasId() ? carriage.getId() : null,
+              carriage.hasLabel() ? carriage.getLabel() : null,
+              occupancyStatusToModel(carriage.getOccupancyStatus()),
+              carriage.hasOccupancyPercentage() && carriage.getOccupancyPercentage() >= 0
+                ? carriage.getOccupancyPercentage()
+                : null,
+              sequence
+            );
+          })
+          .toList()
+      );
     }
 
     return newVehicle.build();

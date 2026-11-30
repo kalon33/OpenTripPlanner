@@ -470,9 +470,9 @@ public class RealtimeVehicleMatcherTest {
     RealtimeVehiclePatternMatcher matcher = new RealtimeVehiclePatternMatcher(
       TransitRepositoryForTest.FEED_ID,
       tripForId::get,
-      patternForTrip::get,
-      (id, time) -> patternForTrip.get(id),
-      ignored -> null,
+      (ignoredPattern, ignoredDate) -> ignoredPattern.getScheduledTimetable(),
+      (ignoredTrip, ignoredDate) -> patternForTrip.get(ignoredTrip),
+      ignored -> Set.of(),
       repository,
       zoneId,
       null,

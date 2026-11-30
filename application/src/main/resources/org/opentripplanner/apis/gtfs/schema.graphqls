@@ -451,6 +451,30 @@ type CarPark implements Node & PlaceInterface {
   tags: [String]
 }
 
+"""
+Details about a single carriage of a realtime vehicle, as published through the GTFS-RT
+`multi_carriage_details` field. The first carriage in the direction of travel has
+`carriageSequence` 1.
+"""
+type CarriageDetails {
+  """
+  The order of this carriage with respect to the other carriages in the vehicle's list of
+  carriages. The first carriage in the direction of travel has a value of 1.
+  """
+  carriageSequence: Int
+  "Identification of the carriage. Should be unique per vehicle."
+  id: String
+  "User visible label that may be shown to the passenger to help identify the carriage."
+  label: String
+  """
+  Occupancy percentage for this given carriage, in this vehicle. -1 (or null) when no data is
+  available for this carriage.
+  """
+  occupancyPercentage: Int
+  "Occupancy status for this given carriage, in this vehicle."
+  occupancyStatus: OccupancyStatus
+}
+
 "Cluster is a list of stops grouped by name and proximity"
 type Cluster implements Node {
   "ID of the cluster"
@@ -3218,30 +3242,6 @@ type VehiclePosition {
   trip: Trip!
   "Feed-scoped ID that uniquely identifies the vehicle in the format FeedId:VehicleId"
   vehicleId: String
-}
-
-"""
-Details about a single carriage of a realtime vehicle, as published through the GTFS-RT
-`multi_carriage_details` field. The first carriage in the direction of travel has
-`carriageSequence` 1.
-"""
-type CarriageDetails {
-  "Identification of the carriage. Should be unique per vehicle."
-  id: String
-  "User visible label that may be shown to the passenger to help identify the carriage."
-  label: String
-  "Occupancy status for this given carriage, in this vehicle."
-  occupancyStatus: OccupancyStatus
-  """
-  Occupancy percentage for this given carriage, in this vehicle. -1 (or null) when no data is
-  available for this carriage.
-  """
-  occupancyPercentage: Int
-  """
-  The order of this carriage with respect to the other carriages in the vehicle's list of
-  carriages. The first carriage in the direction of travel has a value of 1.
-  """
-  carriageSequence: Int
 }
 
 """

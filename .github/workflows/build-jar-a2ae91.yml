@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-jar:
-    name: Package and upload the OTP jar
+    name: Package and upload the OTP jars
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -21,11 +21,15 @@ jobs:
           java-version: 25
           cache: maven
 
-      - name: Build the application jar
+      - name: Build the application and shaded jars
         run: mvn -B -ntp package -Dmaven.test.skip -P prettierSkip,checkstyleSkip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: otp-jar-${{ github.sha }}
-          path: application/target/application-*.jar
+          name: otp-jars-${{ github.sha }}
+          path: |
+            otp-shaded/target/otp-shaded-*.jar
+            !otp-shaded/target/otp-shaded-*-sources.jar
+            application/target/application-*.jar
+            !application/target/application-*-sources.jar
           if-no-files-found: error

@@ -1,5 +1,6 @@
 package org.opentripplanner.standalone.config.routerconfig.updaters;
 
+import static org.opentripplanner.standalone.config.framework.json.OtpVersion.V2_11;
 import static org.opentripplanner.standalone.config.framework.json.OtpVersion.V2_2;
 import static org.opentripplanner.standalone.config.framework.json.OtpVersion.V2_3;
 import static org.opentripplanner.standalone.config.framework.json.OtpVersion.V2_5;
@@ -48,7 +49,17 @@ public class VehiclePositionsUpdaterConfig {
       frequency,
       headers,
       fuzzyTripMatching,
-      features
+      features,
+      c
+        .of("timeout")
+        .since(V2_11)
+        .summary("The HTTP timeout to download the updates.")
+        .description(
+          "The timeout is applied to the connection request, the connect and the socket " +
+            "(time between two packets) phases. Increase it when the feed server is slow to " +
+            "produce a response."
+        )
+        .asDuration(Duration.ofSeconds(5))
     );
   }
 

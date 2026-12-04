@@ -38,7 +38,7 @@ class HttpTripUpdateSource {
     this.url = config.url();
     this.headers = HttpHeaders.of().acceptProtobuf().add(config.headers()).build();
     MfdzRealtimeExtensions.registerAllExtensions(registry);
-    otpHttpClient = new OtpHttpClientFactory().create(LOG);
+    otpHttpClient = new OtpHttpClientFactory(config.timeout()).create(LOG);
   }
 
   public List<TripUpdate> getUpdates() {

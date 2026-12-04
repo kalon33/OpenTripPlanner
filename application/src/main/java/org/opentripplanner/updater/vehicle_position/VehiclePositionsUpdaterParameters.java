@@ -15,7 +15,8 @@ public record VehiclePositionsUpdaterParameters(
   Duration frequency,
   HttpHeaders headers,
   boolean fuzzyTripMatching,
-  Set<VehiclePositionsUpdaterConfig.VehiclePositionFeature> vehiclePositionFeatures
+  Set<VehiclePositionsUpdaterConfig.VehiclePositionFeature> vehiclePositionFeatures,
+  Duration timeout
 ) implements PollingGraphUpdaterParameters {
   public VehiclePositionsUpdaterParameters {
     Objects.requireNonNull(feedId, "feedId is required");

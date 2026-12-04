@@ -2,6 +2,7 @@ package org.opentripplanner.updater.vehicle_position;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.time.Duration;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.opentripplanner.framework.io.HttpHeaders;
@@ -38,7 +39,8 @@ public class VehiclePositionParsingTest {
   private GtfsRealtimeHttpVehiclePositionSource getVehiclePositionSource(String filename) {
     return new GtfsRealtimeHttpVehiclePositionSource(
       ResourceLoader.of(this).uri(filename),
-      HttpHeaders.empty()
+      HttpHeaders.empty(),
+      Duration.ofSeconds(5)
     );
   }
 }

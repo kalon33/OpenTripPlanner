@@ -16,5 +16,6 @@ public record PollingTripUpdaterParameters(
 
   String feedId,
   String url,
-  HttpHeaders headers
+  HttpHeaders headers,
+  Duration timeout
 ) implements PollingGraphUpdaterParameters, UrlUpdaterParameters {}

@@ -35,7 +35,8 @@ public class PollingVehiclePositionUpdater
     super(params);
     this.vehiclePositionSource = new GtfsRealtimeHttpVehiclePositionSource(
       params.url(),
-      params.headers()
+      params.headers(),
+      params.timeout()
     );
     this.feedId = params.feedId();
     this.fuzzyTripMatching = params.fuzzyTripMatching();

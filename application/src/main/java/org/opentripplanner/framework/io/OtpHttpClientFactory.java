@@ -71,6 +71,14 @@ public class OtpHttpClientFactory implements AutoCloseable {
   }
 
   /**
+   * Creates an HTTP client with the given timeout, default connection time-to-live and default max
+   * number of connections.
+   */
+  public OtpHttpClientFactory(Duration timeout) {
+    this(timeout, DEFAULT_TTL);
+  }
+
+  /**
    * Creates an HTTP client the given timeout and connection time-to-live and the default max number
    * of connections.
    */

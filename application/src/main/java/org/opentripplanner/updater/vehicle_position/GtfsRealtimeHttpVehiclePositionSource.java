@@ -5,6 +5,7 @@ import com.google.transit.realtime.GtfsRealtime.VehiclePosition;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import org.opentripplanner.framework.io.HttpHeaders;
@@ -31,10 +32,10 @@ class GtfsRealtimeHttpVehiclePositionSource {
   private final HttpHeaders headers;
   private final OtpHttpClient otpHttpClient;
 
-  public GtfsRealtimeHttpVehiclePositionSource(URI url, HttpHeaders headers) {
+  public GtfsRealtimeHttpVehiclePositionSource(URI url, HttpHeaders headers, Duration timeout) {
     this.url = url;
     this.headers = HttpHeaders.of().acceptProtobuf().add(headers).build();
-    this.otpHttpClient = new OtpHttpClientFactory().create(LOG);
+    this.otpHttpClient = new OtpHttpClientFactory(timeout).create(LOG);
   }
 
   /**

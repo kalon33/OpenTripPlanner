@@ -82,6 +82,7 @@ HTTP request and polled regularly.
 | [forwardsDelayPropagationType](#u__5__forwardsDelayPropagationType)   |      `enum`     | How forwards propagation should be handled.                                | *Optional* | `"default"`          |  2.8  |
 | frequency                                                             |    `duration`   | How often the data should be downloaded.                                   | *Optional* | `"PT1M"`             |  1.5  |
 | fuzzyTripMatching                                                     |    `boolean`    | If the trips should be matched fuzzily.                                    | *Optional* | `false`              |  1.5  |
+| [timeout](#u__5__timeout)                                             |    `duration`   | The HTTP timeout to download the updates.                                  | *Optional* | `"PT5S"`             |  2.11 |
 | [url](#u__5__url)                                                     |     `string`    | The URL of the GTFS-RT resource.                                           | *Required* |                      |  1.5  |
 | [headers](#u__5__headers)                                             | `map of string` | HTTP headers to add to the request. Any header key, value can be inserted. | *Optional* |                      |  2.3  |
 
@@ -128,6 +129,15 @@ How forwards propagation should be handled.
    For `SKIPPED` stops without time given, interpolate the estimated time using the ratio between
    scheduled and real times from the previous to the next stop.
 
+
+<h4 id="u__5__timeout">timeout</h4>
+
+**Since version:** `2.11` ∙ **Type:** `duration` ∙ **Cardinality:** `Optional` ∙ **Default value:** `"PT5S"`   
+**Path:** /updaters/[5] 
+
+The HTTP timeout to download the updates.
+
+The timeout is applied to the connection request, the connect and the socket (time between two packets) phases. Increase it when the feed server is slow to produce a response.
 
 <h4 id="u__5__url">url</h4>
 
@@ -272,12 +282,22 @@ in a single HTTP request and polled regularly.
 | feedId                      |     `string`    | Feed ID to which the update should be applied.                             | *Required* |               |  2.2  |
 | frequency                   |    `duration`   | How often the positions should be updated.                                 | *Optional* | `"PT1M"`      |  2.2  |
 | fuzzyTripMatching           |    `boolean`    | Whether to match trips fuzzily.                                            | *Optional* | `false`       |  2.5  |
+| [timeout](#u__7__timeout)   |    `duration`   | The HTTP timeout to download the updates.                                  | *Optional* | `"PT5S"`      |  2.11 |
 | url                         |      `uri`      | The URL of GTFS-RT protobuf HTTP resource to download the positions from.  | *Required* |               |  2.2  |
 | [features](#u__7__features) |    `enum set`   | Which features of GTFS RT vehicle positions should be loaded into OTP.     | *Optional* |               |  2.5  |
 | [headers](#u__7__headers)   | `map of string` | HTTP headers to add to the request. Any header key, value can be inserted. | *Optional* |               |  2.3  |
 
 
 ##### Parameter details
+
+<h4 id="u__7__timeout">timeout</h4>
+
+**Since version:** `2.11` ∙ **Type:** `duration` ∙ **Cardinality:** `Optional` ∙ **Default value:** `"PT5S"`   
+**Path:** /updaters/[7] 
+
+The HTTP timeout to download the updates.
+
+The timeout is applied to the connection request, the connect and the socket (time between two packets) phases. Increase it when the feed server is slow to produce a response.
 
 <h4 id="u__7__features">features</h4>
 

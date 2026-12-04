@@ -1,0 +1,31 @@
+name: Build OTP jar artifact
+
+on:
+  push:
+    branches: [dev-2.x]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-jar:
+    name: Package and upload the OTP jar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+
+      - name: Build the application jar
+        run: mvn -B -ntp package -Dmaven.test.skip -P prettierSkip,checkstyleSkip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: otp-jar-${{ github.sha }}
+          path: application/target/application-*.jar
+          if-no-files-found: error

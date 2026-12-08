@@ -53,6 +53,7 @@ import org.opentripplanner.updater.spi.UpdateSuccess;
 import org.opentripplanner.updater.trip.gtfs.GtfsRealtimeFuzzyTripMatcher;
 import org.opentripplanner.utils.lang.StringUtils;
 import org.opentripplanner.utils.time.ServiceDateUtils;
+import org.opentripplanner.utils.time.TimeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -440,7 +441,14 @@ class RealtimeVehiclePatternMatcher {
     VehiclePosition vehiclePosition,
     Timetable timetable
   ) {
-    var updateStartTime = LocalTime.parse(vehiclePosition.getTrip().getStartTime());
+    // GTFS-RT allows start_time at or past 24:00:00 for frequency trips
+    // running past midnight, which LocalTime.parse rejects (seen live
+    // 2026-12-08: "24:08:00" crashed the whole vehicle-positions updater).
+    // Parse as seconds of day and wrap into the day.
+    var startSeconds = TimeUtils.time(vehiclePosition.getTrip().getStartTime());
+    var updateStartTime = LocalTime.ofSecondOfDay(Math.floorMod(startSeconds, 86_400)).truncatedTo(
+      ChronoUnit.MINUTES
+    );
     var tripTimes = timetable
       .getFrequencyEntries()
       .stream()

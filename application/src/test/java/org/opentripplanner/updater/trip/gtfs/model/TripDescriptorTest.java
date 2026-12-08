@@ -21,6 +21,17 @@ class TripDescriptorTest {
   }
 
   @ParameterizedTest
+  @ValueSource(strings = { "24:41:20", "24:08", "25:15:00" })
+  void startTimeAfterMidnight(String time) {
+    // GTFS-RT allows start_time at or past 24:00:00 for trips running past
+    // midnight; it wraps into the day (seen live 2026-12-08: "24:41:20").
+    var raw = GtfsRealtime.TripDescriptor.newBuilder().setStartTime(time).build();
+    var descriptor = new TripDescriptor(raw);
+
+    assertThat(descriptor.startTime()).isPresent();
+  }
+
+  @ParameterizedTest
   @ValueSource(strings = { "12", "AAA", "1200" })
   void exception(String time) {
     var raw = GtfsRealtime.TripDescriptor.newBuilder().setStartTime(time).build();

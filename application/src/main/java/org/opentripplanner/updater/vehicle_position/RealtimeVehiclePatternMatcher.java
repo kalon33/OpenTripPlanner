@@ -447,7 +447,13 @@ class RealtimeVehiclePatternMatcher {
       .map(FrequencyEntry::tripTimes)
       .filter(e -> {
         var start = e.getScheduledDepartureTime(0);
-        var startTime = LocalTime.ofSecondOfDay(start).truncatedTo(ChronoUnit.MINUTES);
+        // GTFS allows departure times past midnight (24:00:00 and beyond),
+        // which LocalTime.ofSecondOfDay rejects: wrap into the day. Seen
+        // live 2026-12-08: a frequency trip departing at 86400 crashed the
+        // vehicle-positions updater with DateTimeException.
+        var startTime =
+          LocalTime.ofSecondOfDay(Math.floorMod(start, 86_400))
+            .truncatedTo(ChronoUnit.MINUTES);
         return updateStartTime.equals(startTime);
       })
       .toList();

@@ -451,10 +451,9 @@ class RealtimeVehiclePatternMatcher {
         // which LocalTime.ofSecondOfDay rejects: wrap into the day. Seen
         // live 2026-12-08: a frequency trip departing at 86400 crashed the
         // vehicle-positions updater with DateTimeException.
-        var startTime =
-          LocalTime.ofSecondOfDay(Math.floorMod(start, 86_400)).truncatedTo(
-            ChronoUnit.MINUTES
-          );
+        var startTime = LocalTime.ofSecondOfDay(Math.floorMod(start, 86_400)).truncatedTo(
+          ChronoUnit.MINUTES
+        );
         return updateStartTime.equals(startTime);
       })
       .toList();

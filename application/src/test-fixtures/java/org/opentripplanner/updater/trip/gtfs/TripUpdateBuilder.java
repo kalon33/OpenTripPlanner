@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import org.jspecify.annotations.Nullable;
 import org.opentripplanner.updater.trip.gtfs.model.TripDescriptor;
 import org.opentripplanner.utils.time.ServiceDateUtils;
@@ -461,7 +462,10 @@ public class TripUpdateBuilder {
   }
 
   public TripUpdateBuilder withStartTime(LocalTime time) {
-    tripDescriptorBuilder.setStartTime(time.format(TripDescriptor.GTFS_LOCAL_TIME_FORMATTER));
+    // Format with a single section: the parse-alternatives formatter
+    // concatenates both of its optional sections when printing
+    // ("13:30:0013:30"), which the strict start_time validation rejects.
+    tripDescriptorBuilder.setStartTime(time.format(DateTimeFormatter.ofPattern("HH:mm:ss")));
     return this;
   }
 

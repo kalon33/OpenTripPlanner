@@ -9,6 +9,7 @@ import org.opentripplanner.astar.spi.SkipEdgeStrategy;
 import org.opentripplanner.street.api.path.StreetPath;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.vertex.Vertex;
+import org.opentripplanner.street.path.DefaultStreetPath;
 import org.opentripplanner.street.search.state.State;
 import org.opentripplanner.utils.collection.Pair;
 import org.slf4j.Logger;
@@ -56,6 +57,8 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
    * Like {@link #addVertex(Vertex, Direction, Duration)}, for a tree that only has to reach the
    * given target vertices, each within its own reach: it stops expanding once no target can be
    * reached earlier than it already has.
+   *
+   * @param targets each target with its reach: the travel time after which the tree gives up on it
    */
   public void addVertex(
     Vertex vertex,
@@ -228,7 +231,7 @@ public class CarpoolTreeStreetRouter implements CarpoolRouter {
     @Override
     public StreetPath path() {
       if (path == null) {
-        path = new StreetPath(arrival);
+        path = new DefaultStreetPath(arrival);
       }
       return path;
     }
